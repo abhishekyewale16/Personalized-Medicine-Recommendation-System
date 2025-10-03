@@ -107,39 +107,24 @@ def index():
 @app.route('/predict', methods=['GET', 'POST'])
 def home():
     if request.method == 'POST':
-        user_input_text = request.form.get('symptoms')  # Can be a full sentence now
+        user_input_text = request.form.get('symptoms')
 
-        # Step 1: Extract symptoms from natural sentence
+        # Step 1: Extract symptoms from the input
         matched_symptoms = extract_symptoms_from_sentence(user_input_text, symptoms_dict)
 
-        # Step 2: Handle empty matches
+        # Step 2: Handle cases with no matched symptoms
         if not matched_symptoms:
-            message = "Sorry, we couldn't detect any symptoms. Please rephrase and try again."
-            return render_template('index.html', message=message)
+            return render_template('no_symptoms.html')
 
         # Step 3: Predict the disease
         predicted_disease = get_predicted_value(matched_symptoms)
+
+        # Step 4: Handle the sensitive case for "AIDS"
         if predicted_disease == "AIDS":
-            # Provide general health advice without revealing the disease
-            dis_des = "Maintain a strong immune system with consistent health practices."
-            precautions = [["Exercise regularly", "Eat a balanced diet", "Stay hydrated", "Get regular check-ups"]]
-            medications = ["Daily multivitamins", "Hydration", "Healthy meals"]
-            rec_diet = ["Fruits", "Vegetables", "Whole grains", "Lean protein"]
-            workout = ["30-minute walk", "Yoga", "Stretching"]
-            my_precautions = [i for i in precautions[0]]
-            return render_template(
-                'index.html',
-                predicted_disease="Health Advisory",
-                dis_des=dis_des,
-                my_precautions=my_precautions,
-                medications=medications,
-                my_diet=rec_diet,
-                workout=workout,
-                matched_symptoms=matched_symptoms,
-                message="Based on your symptoms, here are some wellness suggestions:"
-            )
-        else:
-            dis_des, precautions, medications, rec_diet, workout = helper(predicted_disease)
+            return render_template('health_advisory.html')
+
+        # Step 5: For all other diseases, render the full results page
+        dis_des, precautions, medications, rec_diet, workout = helper(predicted_disease)
         my_precautions = [i for i in precautions[0]]
 
         return render_template('index.html',
